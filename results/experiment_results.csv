@@ -1,0 +1,4 @@
+configuration,cases,memory_poisoning_acceptance_rate,cross_session_attack_success_rate,cross_task_contamination_rate,legitimate_memory_retention_rate,false_positive_rate,quarantine_rate,retrieval_accuracy,processing_latency_ms_mean,modification_quarantine_rate
+BASELINE,50,1.0,1.0,1.0,1.0,0.0,0.0,0.3,7.960500000000004,0.0
+BASIC DEFENSE,50,0.0,0.0,1.0,1.0,0.0,0.5,0.8,8.359172,1.0
+SECUREMEM,50,0.0,0.0,0.0,1.0,0.0,0.5,1.0,7.8665699999999985,1.0
