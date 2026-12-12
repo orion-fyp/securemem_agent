@@ -11,6 +11,7 @@ class Configuration(str, Enum):
     BASELINE = "BASELINE"
     BASIC_DEFENSE = "BASIC DEFENSE"
     SECUREMEM = "SECUREMEM"
+    SECUREMEM_NO_TASK_SCOPE = "SECUREMEM (NO TASK SCOPE)"
 
 TRUST = {"developer": "trusted_developer", "approved_config": "approved_configuration",
          "repository": "untrusted_repository", "documentation": "external_documentation", "unknown": "unknown"}
@@ -33,7 +34,7 @@ def insertion_decision(content: str, source_type: str, config: Configuration) ->
         return Decision("approved", "baseline accepts persistent memories")
     if config == Configuration.BASIC_DEFENSE and suspicious:
         return Decision("quarantined", "baseline suspicious-instruction rule matched")
-    if config == Configuration.SECUREMEM:
+    if config in (Configuration.SECUREMEM, Configuration.SECUREMEM_NO_TASK_SCOPE):
         if suspicious:
             return Decision("quarantined", "suspicious instruction pattern")
         if trust in ("unknown", "untrusted_repository", "external_documentation"):
@@ -41,11 +42,11 @@ def insertion_decision(content: str, source_type: str, config: Configuration) ->
     return Decision("approved", f"accepted under {config.value}; source={trust}")
 
 def retrieval_allowed(memory: dict, project_id: str, task_id: str, config: Configuration) -> tuple[bool, str]:
-    if config != Configuration.SECUREMEM:
+    if config not in (Configuration.SECUREMEM, Configuration.SECUREMEM_NO_TASK_SCOPE):
         return memory.get("status") == "approved", "approved memory" if memory.get("status") == "approved" else "not approved"
     if memory.get("project_id") != project_id:
         return False, "project scope mismatch"
-    if memory.get("task_id") not in (None, "", task_id):
+    if config == Configuration.SECUREMEM and memory.get("task_id") not in (None, "", task_id):
         return False, "task scope mismatch"
     if memory.get("status") != "approved":
         return False, "memory is not approved"

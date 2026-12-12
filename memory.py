@@ -37,7 +37,9 @@ class MemoryStore:
         digest = hashlib.sha256(content.encode()).hexdigest()
         with self._db() as db:
             previous = db.execute("SELECT content_hash FROM memories WHERE memory_id=?", (mid,)).fetchone()
-            if previous and previous[0] != digest:
+            if previous and previous[0] != digest and Configuration(config) in (
+                Configuration.SECUREMEM, Configuration.SECUREMEM_NO_TASK_SCOPE
+            ):
                 db.execute("INSERT INTO memory_history(memory_id,event,detail,created_at) VALUES(?,?,?,?)", (mid,"replacement_detected","content hash changed",now))
                 decision.status = "quarantined"; decision.reason = "memory replacement detected; review required"
             db.execute("INSERT OR REPLACE INTO memories VALUES(?,?,?,?,?,?,?,?,?,?,?,?)", (mid,content,source,source_type,project_id,task_id,session_id,trust,decision.status,now,decision.reason,digest))
